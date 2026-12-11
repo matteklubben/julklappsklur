@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gipslådan – Ljusets Brytning</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root {
+      --gold: #d4af37;
+      --gold-light: #f3d778;
+      --bg-dark: #0d0408;
+      --text-main: #f3e9e7;
+      --text-muted: #cbb8b4;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at top, #240c16 0%, #0d0408 75%);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 440px;
+      padding: 14px 14px 20px;
+      margin: 0 auto;
+    }
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #14060b;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+    }
+    .hud-act {
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+    .hud-digits {
+      display: flex;
+      gap: 6px;
+    }
+    .digit-box {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      background: linear-gradient(180deg, #1d0b13 0%, #12050a 100%);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 20px;
+      padding: 18px 16px 20px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.78);
+    }
+
+    .eyebrow {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.32rem;
+      color: var(--gold-light);
+    }
+    .subtitle {
+      margin: 0 0 14px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* =====================================================
+       1. SPEGELPUssel (LJUSETS BRYTNING)
+       ===================================================== */
+    .mirror-board-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 340px;
+      margin: 0 auto 16px;
+      border-radius: 16px;
+      background: radial-gradient(circle at center, #1a0911 0%, #0b0306 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.45);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+    }
+
+    .mirror-grid {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      z-index: 2;
+    }
+
+    .cell {
+      border: 1px solid rgba(212, 175, 55, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      user-select: none;
+    }
+
+    .cell.mirror-cell {
+      cursor: pointer;
+    }
+    .cell.mirror-cell:active {
+      background: rgba(212, 175, 55, 0.12);
+    }
+
+    /* Mässingsspegel */
+    .mirror-blade {
+      width: 66%;
+      height: 6px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #9c781e, #f7df8b, #9c781e);
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.45);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+    .mirror-blade::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 1px dashed rgba(212, 175, 55, 0.25);
+    }
+    .mirror-slash {
+      transform: rotate(-45deg);
+    }
+    .mirror-backslash {
+      transform: rotate(45deg);
+    }
+
+    /* Stenblock / hinder */
+    .stone-block {
+      width: 68%;
+      height: 68%;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #2b1a21, #170c11);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.06), 0 4px 8px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.16);
+      font-size: 0.9rem;
+    }
+
+    /* Källarlyktan (Ljuskällan) */
+    .lantern-node {
+      width: 72%;
+      height: 72%;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff3b0 0%, #d4af37 60%, #7c5c10 100%);
+      box-shadow: 0 0 18px rgba(243, 215, 120, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+
+    /* Kristallinsen (Målet) */
+    .lens-node {
+      width: 74%;
+      height: 74%;
+      border-radius: 50%;
+      background: radial-gradient(circle, #2a1822 0%, #14080e 80%);
+      border: 2px solid rgba(212, 175, 55, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      transition: all 0.35s ease;
+    }
+    .lens-node.lit {
+      background: radial-gradient(circle, #ffffff 0%, #f3d778 55%, #d4af37 100%);
+      border-color: #fff;
+      box-shadow: 0 0 24px rgba(243, 215, 120, 0.95), 0 0 44px rgba(212, 175, 55, 0.6);
+      transform: scale(1.08);
+    }
+
+    /* SVG-lager för den gyllene ljusstrålen */
+    svg#beamSvg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* =====================================================
+       2. SKRAPPLATTAN (Låst tills strålen träffar linsen)
+       ===================================================== */
+    .plaster-slab {
+      position: relative;
+      width: 100%;
+      height: 145px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid rgba(212, 175, 55, 0.55);
+      background: radial-gradient(circle at center, #241018 0%, #110509 100%);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.9);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .plaster-slab.unlocked {
+      border-color: var(--gold-light);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.85), 0 0 20px rgba(212, 175, 55, 0.32);
+    }
+
+    .secret-word-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 13px;
+      padding: 0 12px;
+      pointer-events: none;
+    }
+    .secret-letter {
+      font-size: clamp(2rem, 8.5vw, 2.75rem);
+      font-weight: 900;
+      color: var(--gold-light);
+      text-shadow: 0 2px 12px rgba(212, 175, 55, 0.5);
+      letter-spacing: 0.04em;
+    }
+
+    canvas#plasterCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+      z-index: 2;
+    }
+
+    /* Järnband / försegling över gipsplattan innan ljuset träffar linsen */
+    .seal-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: rgba(12, 4, 8, 0.72);
+      backdrop-filter: blur(1.5px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.45s ease;
+    }
+    .seal-overlay.broken {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .seal-bars {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, transparent 28%, rgba(45, 36, 32, 0.9) 30%, rgba(75, 62, 54, 0.95) 36%, rgba(32, 24, 21, 0.9) 42%, transparent 44%),
+        linear-gradient(180deg, transparent 56%, rgba(45, 36, 32, 0.9) 58%, rgba(75, 62, 54, 0.95) 64%, rgba(32, 24, 21, 0.9) 70%, transparent 72%);
+      pointer-events: none;
+    }
+    .seal-badge {
+      position: relative;
+      z-index: 2;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #190910;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    /* Knappen vidare till finalen när man öppnat gipslådan */
+    .final-link-wrap {
+      margin-top: 14px;
+      display: none;
+    }
+    .final-link-wrap.visible {
+      display: block;
+      animation: fadeIn 0.4s ease forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .next-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #e2be4b 0%, #b88e1e 100%);
+      color: #16070c;
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 8px 20px rgba(212, 175, 55, 0.28);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="hud" class="hud-bar"></div>
+
+    <div class="card">
+      <div class="eyebrow">Gipslådans Försegling</div>
+      <h1>Ljusets Brytning</h1>
+      <p class="subtitle" id="statusText">
+        Tryck på speglarna för att rikta ljusstrålen mot kristallinsen.
+      </p>
+
+      <!-- 5x5 Spegelpussel -->
+      <div class="mirror-board-wrap" id="boardWrap">
+        <svg id="beamSvg" viewBox="0 0 500 500" preserveAspectRatio="none"></svg>
+        <div class="mirror-grid" id="mirrorGrid"></div>
+      </div>
+
+      <!-- Skrapplattan som låses upp när ljusstrålen träffar linsen -->
+      <div class="plaster-slab" id="plasterSlab">
+        <div class="secret-word-layer" id="secretWordLayer"></div>
+        <canvas id="plasterCanvas"></canvas>
+        <div class="seal-overlay" id="sealOverlay">
+          <div class="seal-bars"></div>
+          <div class="seal-badge">🔒 Förseglad – rikta ljuset mot linsen</div>
+        </div>
+      </div>
+
+      <!-- Visas när spelaren har börjat skrapa fram koden -->
+      <div class="final-link-wrap" id="finalLinkWrap">
+        <a href="final-unlock.html" class="next-btn">
+          <span>Gipslådan är öppnad – gå till slutet</span>
+          <span>→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    try {
+      if (typeof saveProgress === "function") saveProgress("gips-skrap.html", 3);
+      if (typeof renderHUD === "function") {
+        renderHUD("Gipslådan • Final", 3);
+      } else {
+        document.getElementById("hud").innerHTML =
+          '<span class="hud-act">Gipslådan • Final</span>' +
+          '<div class="hud-digits"><span class="digit-box">✓</span><span class="digit-box">✓</span><span class="digit-box">✓</span></div>';
+      }
+    } catch (e) {}
+
+    // =========================================================
+    // 1. HÄMTA ORDET FRÅN CONFIG.JS
+    // =========================================================
+    const rawWord = (typeof VAULT_CONFIG !== "undefined" && VAULT_CONFIG.gipsWord)
+      ? String(VAULT_CONFIG.gipsWord)
+      : "GIPSET";
+
+    const SECRET_WORD = rawWord.toUpperCase().replace(/[^A-ZÅÄÖ]/g, "") || "GIPSET";
+
+    const wordLayer = document.getElementById("secretWordLayer");
+    SECRET_WORD.split("").forEach(letter => {
+      const span = document.createElement("span");
+      span.className = "secret-letter";
+      span.textContent = letter;
+      wordLayer.appendChild(span);
+    });
+
+    // =========================================================
+    // 2. SPEGELPUSSEL (5x5 RUTNÄT)
+    // =========================================================
+    // Lösbar bana från (0,0) åt höger till (4,4) kristallinsen:
+    // (0,0) Lykta -> höger -> (0,3) spegel '' -> ner -> (2,3) spegel '/' -> vänster ->
+    // (2,1) spegel '' -> ner -> (4,1) spegel '/' -> höger -> (4,4) Lins!
+    // Plus 3 extra speglar (vilseledande) och 3 stenblock som kräver att man tänker till.
+    const GRID_SIZE = 5;
+    const LANTERN_POS = { r: 0, c: 0, dir: "R" }; // R = Höger
+    const LENS_POS = { r: 4, c: 4 };
+
+    const BLOCKS = [
+      { r: 0, c: 4 },
+      { r: 1, c: 1 },
+      { r: 3, c: 3 }
+    ];
+
+    // Speglar med startläge ('/' eller '') — ställda fel från början så spelaren måste vrida dem
+    const MIRRORS = [
+      { r: 0, c: 3, type: "/" },  // Ska bli ''
+      { r: 2, c: 3, type: "\" }, // Ska bli '/'
+      { r: 2, c: 1, type: "/" },  // Ska bli ''
+      { r: 4, c: 1, type: "\" }, // Ska bli '/'
+      // Extra speglar på banan som kan styra ljuset fel eller användas om man utforskar
+      { r: 0, c: 2, type: "\" }, // Måste vridas bort eller passeras? Vänta: om (0,2) är '' blockerar den (0,0)->(0,3)!
+      { r: 2, c: 4, type: "/" },
+      { r: 4, c: 2, type: "\" }
+    ];
+
+    // Obs: om (0,2) har en spegel kan den inte passeras rakt igenom, så låt oss lägga extra speglarna
+    // på platser som inte blockerar den rätta vägen, men skapar snygga villospår!
+    MIRRORS.length = 0;
+    MIRRORS.push(
+      { r: 0, c: 3, type: "/" },  // Rätt: '' (skickar ner till 2,3)
+      { r: 2, c: 3, type: "\" }, // Rätt: '/' (skickar vänster till 2,1)
+      { r: 2, c: 1, type: "/" },  // Rätt: '' (skickar ner till 4,1)
+      { r: 4, c: 1, type: "\" }, // Rätt: '/' (skickar höger till 4,4!)
+      // Villospår-speglar om spelaren styr ljuset ner mot (3,1) eller (1,3):
+      { r: 1, c: 3, type: "/" },  // Om man vrider fel hamnar man här
+      { r: 3, c: 1, type: "\" },
+      { r: 1, c: 2, type: "/" }
+    );
+
+    // Justera så att (1,3) och (3,1) inte blockerar den rätta vägen:
+    // Rätta vägen går via:
+    // (0,0) -> (0,1) -> (0,2) -> (0,3) [spegel ''] -> (1,3) -> (2,3) [spegel '/'] -> (2,2) -> (2,1) [spegel ''] -> (3,1) -> (4,1) [spegel '/'] -> (4,2) -> (4,3) -> (4,4)
+    // Alltså ska (1,3) och (3,1) vara TOMMA rutor så att strålen passerar fritt!
+    // Vi lägger villospår-speglarna på (0,4), (2,0), (3,2) och stenblock på (1,1), (1,4), (3,3).
+    BLOCKS.length = 0;
+    BLOCKS.push(
+      { r: 1, c: 1 },
+      { r: 1, c: 4 },
+      { r: 3, c: 3 }
+    );
+
+    MIRRORS.length = 0;
+    MIRRORS.push(
+      { r: 0, c: 3, type: "/" },  // Vrid 1 gång -> ''
+      { r: 2, c: 3, type: "\" }, // Vrid 1 gång -> '/'
+      { r: 2, c: 1, type: "/" },  // Vrid 1 gång -> ''
+      { r: 4, c: 1, type: "\" }, // Vrid 1 gång -> '/'
+      { r: 0, c: 4, type: "\" }, // Villospår
+      { r: 2, c: 0, type: "/" },  // Villospår
+      { r: 3, c: 2, type: "/" }   // Villospår
+    );
+
+    let sealBroken = false;
+    let scratchStarted = false;
+
+    function getMirrorAt(r, c) {
+      return MIRRORS.find(m => m.r === r && m.c === c);
+    }
+    function isBlockAt(r, c) {
+      return BLOCKS.some(b => b.r === r && b.c === c);
+    }
+
+    function buildBoard() {
+      const grid = document.getElementById("mirrorGrid");
+      grid.innerHTML = "";
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+
+          if (r === LANTERN_POS.r && c === LANTERN_POS.c) {
+            cell.innerHTML = '<div class="lantern-node" title="Källarlykta">🕯️</div>';
+          } else if (r === LENS_POS.r && c === LENS_POS.c) {
+            cell.innerHTML = '<div class="lens-node" id="lensNode" title="Kristallins">💎</div>';
+          } else if (isBlockAt(r, c)) {
+            cell.innerHTML = '<div class="stone-block">▪</div>';
+          } else {
+            const mirror = getMirrorAt(r, c);
+            if (mirror) {
+              cell.classList.add("mirror-cell");
+              const blade = document.createElement("div");
+              blade.className = "mirror-blade " + (mirror.type === "/" ? "mirror-slash" : "mirror-backslash");
+              cell.appendChild(blade);
+
+              cell.addEventListener("click", () => {
+                if (sealBroken) return; // Lås speglarna när pusslet är löst
+                mirror.type = mirror.type === "/" ? "\" : "/";
+                blade.className = "mirror-blade " + (mirror.type === "/" ? "mirror-slash" : "mirror-backslash");
+                traceBeam();
+              });
+            }
+          }
+
+          grid.appendChild(cell);
+        }
+      }
+      traceBeam();
+    }
+
+    function traceBeam() {
+      const svg = document.getElementById("beamSvg");
+      const points = [];
+      let r = LANTERN_POS.r;
+      let c = LANTERN_POS.c;
+      let dir = LANTERN_POS.dir; // 'R', 'L', 'U', 'D'
+
+      const centerCoord = (row, col) => ({
+        x: col * 100 + 50,
+        y: row * 100 + 50
+      });
+
+      points.push(centerCoord(r, c));
+
+      let hitLens = false;
+      let safety = 0;
+
+      while (safety < 40) {
+        safety++;
+        if (dir === "R") c++;
+        else if (dir === "L") c--;
+        else if (dir === "U") r--;
+        else if (dir === "D") r++;
+
+        // Utanför spelplanen -> strålen slutar vid kanten
+        if (r < 0 || r >= GRID_SIZE || c < 0 || c >= GRID_SIZE) {
+          const prev = points[points.length - 1];
+          let edgeX = prev.x;
+          let edgeY = prev.y;
+          if (dir === "R") edgeX = 500;
+          if (dir === "L") edgeX = 0;
+          if (dir === "D") edgeY = 500;
+          if (dir === "U") edgeY = 0;
+          points.push({ x: edgeX, y: edgeY });
+          break;
+        }
+
+        points.push(centerCoord(r, c));
+
+        // Träffade lyktan igen
+        if (r === LANTERN_POS.r && c === LANTERN_POS.c) break;
+
+        // Träffade stenblock
+        if (isBlockAt(r, c)) break;
+
+        // Träffade kristallinsen!
+        if (r === LENS_POS.r && c === LENS_POS.c) {
+          hitLens = true;
+          break;
+        }
+
+        // Träffade spegel -> studsa 90 grader
+        const m = getMirrorAt(r, c);
+        if (m) {
+          if (m.type === "/") {
+            if (dir === "R") dir = "U";
+            else if (dir === "L") dir = "D";
+            else if (dir === "U") dir = "R";
+            else if (dir === "D") dir = "L";
+          } else {
+            // ''
+            if (dir === "R") dir = "D";
+            else if (dir === "L") dir = "U";
+            else if (dir === "U") dir = "L";
+            else if (dir === "D") dir = "R";
+          }
+        }
+      }
+
+      const polyStr = points.map(p => p.x + "," + p.y).join(" ");
+      svg.innerHTML =
+        '<defs>' +
+          '<filter id="beamGlow" x="-30%" y="-30%" width="160%" height="160%">' +
+            '<feGaussianBlur stdDeviation="6" result="blur" />' +
+            '<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+          '</filter>' +
+        '</defs>' +
+        '<polyline points="' + polyStr + '" fill="none" stroke="rgba(212,175,55,0.35)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" filter="url(#beamGlow)" />' +
+        '<polyline points="' + polyStr + '" fill="none" stroke="#fff3b0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />';
+
+      if (hitLens && !sealBroken) {
+        unlockPlasterSeal();
+      }
+    }
+
+    function unlockPlasterSeal() {
+      sealBroken = true;
+      const lens = document.getElementById("lensNode");
+      if (lens) lens.classList.add("lit");
+
+      document.getElementById("sealOverlay").classList.add("broken");
+      document.getElementById("plasterSlab").classList.add("unlocked");
+      document.getElementById("statusText").textContent =
+        "Förseglingen har spruckit! Skrapa fram koden i gipset.";
+    }
+
+    // =========================================================
+    // 3. GIPS-SKRAPYTA (CANVAS)
+    // =========================================================
+    const slab = document.getElementById("plasterSlab");
+    const canvas = document.getElementById("plasterCanvas");
+    const ctx = canvas.getContext("2d");
+    let isDrawing = false;
+    let lastPoint = null;
+
+    function initPlasterCanvas() {
+      const rect = slab.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "#d8d1c7");
+      grad.addColorStop(0.5, "#c5bdb2");
+      grad.addColorStop(1, "#b4aba0");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      for (let i = 0; i < 2200; i++) {
+        const x = Math.random() * w;
+        const y = Math.random() * h;
+        const size = Math.random() * 2.2 + 0.5;
+        ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.22)" : "rgba(75,68,60,0.16)";
+        ctx.fillRect(x, y, size, size);
+      }
+
+      ctx.strokeStyle = "rgba(85, 78, 70, 0.28)";
+      ctx.lineWidth = 1;
+      for (let c = 0; c < 6; c++) {
+        ctx.beginPath();
+        let cx = Math.random() * w;
+        let cy = Math.random() * h;
+        ctx.moveTo(cx, cy);
+        for (let s = 0; s < 5; s++) {
+          cx += (Math.random() - 0.5) * 45;
+          cy += (Math.random() - 0.5) * 35;
+          ctx.lineTo(cx, cy);
+        }
+        ctx.stroke();
+      }
+    }
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    function scratchTo(pt) {
+      if (!sealBroken) return;
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 28;
+
+      ctx.beginPath();
+      if (lastPoint) {
+        ctx.moveTo(lastPoint.x, lastPoint.y);
+      } else {
+        ctx.moveTo(pt.x, pt.y);
+      }
+      ctx.lineTo(pt.x, pt.y);
+      ctx.stroke();
+      ctx.restore();
+      lastPoint = pt;
+
+      if (!scratchStarted) {
+        scratchStarted = true;
+        setTimeout(() => {
+          document.getElementById("finalLinkWrap").classList.add("visible");
+        }, 1800);
+      }
+    }
+
+    canvas.addEventListener("pointerdown", e => {
+      if (!sealBroken) return;
+      isDrawing = true;
+      canvas.setPointerCapture(e.pointerId);
+      lastPoint = getPos(e);
+      scratchTo(lastPoint);
+    });
+
+    canvas.addEventListener("pointermove", e => {
+      if (!isDrawing || !sealBroken) return;
+      scratchTo(getPos(e));
+    });
+
+    function stopScratch(e) {
+      isDrawing = false;
+      lastPoint = null;
+      if (e && canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+    }
+
+    canvas.addEventListener("pointerup", stopScratch);
+    canvas.addEventListener("pointercancel", stopScratch);
+
+    window.addEventListener("DOMContentLoaded", () => {
+      buildBoard();
+      initPlasterCanvas();
+    });
+  </script>
+</body>
+</html>
