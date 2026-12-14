@@ -3,732 +3,656 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gipslådan – Ljusets Brytning</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>Källarens Prismor – Ljusbrytning</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --gold: #d4af37;
-      --gold-light: #f3d778;
-      --bg-dark: #0d0408;
-      --text-main: #f3e9e7;
-      --text-muted: #cbb8b4;
-    }
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
     }
-    body {
+    html, body {
       margin: 0;
       padding: 0;
       min-height: 100dvh;
-      background: radial-gradient(circle at top, #240c16 0%, #0d0408 75%);
-      color: var(--text-main);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      background: radial-gradient(circle at top, #240c16 0%, #0d0408 85%);
+      color: #f3e9e7;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
-    .container {
-      width: 100%;
-      max-width: 440px;
-      padding: 14px 14px 20px;
-      margin: 0 auto;
-    }
-    .hud-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #14060b;
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      border-radius: 12px;
-      padding: 8px 12px;
-      margin-bottom: 12px;
-      font-size: 0.82rem;
-    }
-    .hud-act {
-      font-weight: 800;
-      color: var(--gold-light);
-    }
-    .hud-digits {
-      display: flex;
-      gap: 6px;
-    }
-    .digit-box {
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      background: rgba(212, 175, 55, 0.16);
-      border: 1px solid var(--gold);
-      color: var(--gold-light);
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .card {
+    .gold-card {
       background: linear-gradient(180deg, #1d0b13 0%, #12050a 100%);
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
+    }
+    .gold-outline-btn {
+      background: #180910;
       border: 1px solid rgba(212, 175, 55, 0.45);
-      border-radius: 20px;
-      padding: 18px 16px 20px;
-      text-align: center;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.78);
+      color: #f3d778;
     }
-
-    .eyebrow {
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 4px;
+    .gold-outline-btn:active {
+      transform: scale(0.98);
     }
-    h1 {
-      margin: 0 0 6px;
-      font-size: 1.32rem;
-      color: var(--gold-light);
-    }
-    .subtitle {
-      margin: 0 0 14px;
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-
-    /* =====================================================
-       1. SPEGELPUssel (LJUSETS BRYTNING)
-       ===================================================== */
-    .mirror-board-wrap {
+    .stage-wrap {
       position: relative;
       width: 100%;
+      max-width: 400px;
       aspect-ratio: 1 / 1;
-      max-width: 340px;
-      margin: 0 auto 16px;
-      border-radius: 16px;
-      background: radial-gradient(circle at center, #1a0911 0%, #0b0306 100%);
-      border: 1.5px solid rgba(212, 175, 55, 0.45);
-      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85);
+      margin: 0 auto;
+      border-radius: 18px;
+      border: 2px solid rgba(212, 175, 55, 0.65);
+      background: #0d0509;
       overflow: hidden;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.85), 0 10px 25px rgba(0, 0, 0, 0.65);
+      touch-action: manipulation;
     }
-
-    .mirror-grid {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      grid-template-rows: repeat(5, 1fr);
-      z-index: 2;
-    }
-
-    .cell {
-      border: 1px solid rgba(212, 175, 55, 0.08);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      user-select: none;
-    }
-
-    .cell.mirror-cell {
+    canvas#opticsCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
       cursor: pointer;
-    }
-    .cell.mirror-cell:active {
-      background: rgba(212, 175, 55, 0.12);
-    }
-
-    /* Mässingsspegel */
-    .mirror-blade {
-      width: 66%;
-      height: 6px;
-      border-radius: 4px;
-      background: linear-gradient(90deg, #9c781e, #f7df8b, #9c781e);
-      box-shadow: 0 0 10px rgba(212, 175, 55, 0.45);
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-      position: relative;
-    }
-    .mirror-blade::after {
-      content: "";
-      position: absolute;
-      inset: -8px;
-      border-radius: 50%;
-      border: 1px dashed rgba(212, 175, 55, 0.25);
-    }
-    .mirror-slash {
-      transform: rotate(-45deg);
-    }
-    .mirror-backslash {
-      transform: rotate(45deg);
-    }
-
-    /* Stenblock / hinder */
-    .stone-block {
-      width: 68%;
-      height: 68%;
-      border-radius: 10px;
-      background: linear-gradient(145deg, #2b1a21, #170c11);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.06), 0 4px 8px rgba(0, 0, 0, 0.6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: rgba(255, 255, 255, 0.16);
-      font-size: 0.9rem;
-    }
-
-    /* Källarlyktan (Ljuskällan) */
-    .lantern-node {
-      width: 72%;
-      height: 72%;
-      border-radius: 50%;
-      background: radial-gradient(circle, #fff3b0 0%, #d4af37 60%, #7c5c10 100%);
-      box-shadow: 0 0 18px rgba(243, 215, 120, 0.85);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.15rem;
-    }
-
-    /* Kristallinsen (Målet) */
-    .lens-node {
-      width: 74%;
-      height: 74%;
-      border-radius: 50%;
-      background: radial-gradient(circle, #2a1822 0%, #14080e 80%);
-      border: 2px solid rgba(212, 175, 55, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.15rem;
-      transition: all 0.35s ease;
-    }
-    .lens-node.lit {
-      background: radial-gradient(circle, #ffffff 0%, #f3d778 55%, #d4af37 100%);
-      border-color: #fff;
-      box-shadow: 0 0 24px rgba(243, 215, 120, 0.95), 0 0 44px rgba(212, 175, 55, 0.6);
-      transform: scale(1.08);
-    }
-
-    /* SVG-lager för den gyllene ljusstrålen */
-    svg#beamSvg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    /* =====================================================
-       2. SKRAPPLATTAN (Låst tills strålen träffar linsen)
-       ===================================================== */
-    .plaster-slab {
-      position: relative;
-      width: 100%;
-      height: 145px;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 2px solid rgba(212, 175, 55, 0.55);
-      background: radial-gradient(circle at center, #241018 0%, #110509 100%);
-      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.9);
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: none;
-      transition: border-color 0.35s ease, box-shadow 0.35s ease;
-    }
-    .plaster-slab.unlocked {
-      border-color: var(--gold-light);
-      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.85), 0 0 20px rgba(212, 175, 55, 0.32);
-    }
-
-    .secret-word-layer {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 13px;
-      padding: 0 12px;
-      pointer-events: none;
-    }
-    .secret-letter {
-      font-size: clamp(2rem, 8.5vw, 2.75rem);
-      font-weight: 900;
-      color: var(--gold-light);
-      text-shadow: 0 2px 12px rgba(212, 175, 55, 0.5);
-      letter-spacing: 0.04em;
-    }
-
-    canvas#plasterCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      cursor: crosshair;
-      touch-action: none;
-      z-index: 2;
-    }
-
-    /* Järnband / försegling över gipsplattan innan ljuset träffar linsen */
-    .seal-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 3;
-      background: rgba(12, 4, 8, 0.72);
-      backdrop-filter: blur(1.5px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: opacity 0.45s ease;
-    }
-    .seal-overlay.broken {
-      opacity: 0;
-      pointer-events: none;
-    }
-    .seal-bars {
-      position: absolute;
-      inset: 0;
-      background:
-        linear-gradient(180deg, transparent 28%, rgba(45, 36, 32, 0.9) 30%, rgba(75, 62, 54, 0.95) 36%, rgba(32, 24, 21, 0.9) 42%, transparent 44%),
-        linear-gradient(180deg, transparent 56%, rgba(45, 36, 32, 0.9) 58%, rgba(75, 62, 54, 0.95) 64%, rgba(32, 24, 21, 0.9) 70%, transparent 72%);
-      pointer-events: none;
-    }
-    .seal-badge {
-      position: relative;
-      z-index: 2;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: #190910;
-      border: 1px solid rgba(212, 175, 55, 0.45);
-      color: var(--gold-light);
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-    }
-
-    /* Knappen vidare till finalen när man öppnat gipslådan */
-    .final-link-wrap {
-      margin-top: 14px;
-      display: none;
-    }
-    .final-link-wrap.visible {
-      display: block;
-      animation: fadeIn 0.4s ease forwards;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .next-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      padding: 13px 18px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, #e2be4b 0%, #b88e1e 100%);
-      color: #16070c;
-      font-size: 0.95rem;
-      font-weight: 800;
-      text-decoration: none;
-      box-shadow: 0 8px 20px rgba(212, 175, 55, 0.28);
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <div id="hud" class="hud-bar"></div>
+<body class="flex flex-col items-center justify-center px-3.5 py-4">
 
-    <div class="card">
-      <div class="eyebrow">Gipslådans Försegling</div>
-      <h1>Ljusets Brytning</h1>
-      <p class="subtitle" id="statusText">
-        Tryck på speglarna för att rikta ljusstrålen mot kristallinsen.
-      </p>
+  <div class="w-full max-w-md mx-auto space-y-3">
+    <!-- Toppbar -->
+    <div class="flex items-center justify-between gap-2 bg-[#14060b] border border-[#d4af37]/35 rounded-2xl px-3.5 py-2.5">
+      <span class="text-xs font-extrabold uppercase tracking-wider text-[#f3d778] bg-[#d4af37]/15 border border-[#d4af37]/35 px-2.5 py-1 rounded-full">
+        Optikvalvet
+      </span>
+      <span id="crystalCounter" class="text-xs font-bold text-[#cbb8b4] tabular-nums">
+        Diamanter: 0 / 6
+      </span>
+    </div>
 
-      <!-- 5x5 Spegelpussel -->
-      <div class="mirror-board-wrap" id="boardWrap">
-        <svg id="beamSvg" viewBox="0 0 500 500" preserveAspectRatio="none"></svg>
-        <div class="mirror-grid" id="mirrorGrid"></div>
+    <!-- Huvudkort -->
+    <div class="gold-card rounded-3xl p-4 sm:p-5">
+      <div class="mb-2.5">
+        <h1 class="text-lg sm:text-xl font-bold text-[#f3d778]">
+          💎 Källarens Ljusbrytning
+        </h1>
+        <p class="text-xs sm:text-sm text-[#d6c5c1] leading-relaxed mt-0.5">
+          Tryck på <strong class="text-[#f3d778]">prismor</strong>, <strong class="text-[#f3d778]">stråldelare</strong> och <strong class="text-[#f3d778]">speglar</strong> för att vrida dem tills samtliga sex diamanter lyser med rätt färg.
+        </p>
       </div>
 
-      <!-- Skrapplattan som låses upp när ljusstrålen träffar linsen -->
-      <div class="plaster-slab" id="plasterSlab">
-        <div class="secret-word-layer" id="secretWordLayer"></div>
-        <canvas id="plasterCanvas"></canvas>
-        <div class="seal-overlay" id="sealOverlay">
-          <div class="seal-bars"></div>
-          <div class="seal-badge">🔒 Förseglad – rikta ljuset mot linsen</div>
-        </div>
+      <!-- Färgnyckel för sekundärfärger -->
+      <div class="mb-2.5 px-3 py-2 rounded-xl bg-[#12050a] border border-[#d4af37]/30 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-[#e5d6d2]">
+        <span><strong class="text-red-400">Röd</strong> + <strong class="text-blue-400">Blå</strong> = <strong class="text-purple-400">Lila</strong></span>
+        <span>•</span>
+        <span><strong class="text-red-400">Röd</strong> + <strong class="text-emerald-400">Grön</strong> = <strong class="text-amber-300">Gul</strong></span>
+        <span>•</span>
+        <span><strong class="text-emerald-400">Grön</strong> + <strong class="text-blue-400">Blå</strong> = <strong class="text-cyan-300">Cyan</strong></span>
       </div>
 
-      <!-- Visas när spelaren har börjat skrapa fram koden -->
-      <div class="final-link-wrap" id="finalLinkWrap">
-        <a href="final-unlock.html" class="next-btn">
-          <span>Gipslådan är öppnad – gå till slutet</span>
-          <span>→</span>
-        </a>
+      <!-- Spelplan på Canvas -->
+      <div class="stage-wrap">
+        <canvas id="opticsCanvas" width="480" height="480"></canvas>
+      </div>
+
+      <!-- Återställ-knapp -->
+      <div class="mt-3">
+        <button id="resetBtn" type="button" class="w-full py-3 rounded-2xl gold-outline-btn text-xs font-bold cursor-pointer">
+          ↺ Återställ speglar & prismor
+        </button>
       </div>
     </div>
   </div>
 
   <script src="config.js"></script>
   <script>
-    try {
-      if (typeof saveProgress === "function") saveProgress("gips-skrap.html", 3);
-      if (typeof renderHUD === "function") {
-        renderHUD("Gipslådan • Final", 3);
-      } else {
-        document.getElementById("hud").innerHTML =
-          '<span class="hud-act">Gipslådan • Final</span>' +
-          '<div class="hud-digits"><span class="digit-box">✓</span><span class="digit-box">✓</span><span class="digit-box">✓</span></div>';
+    (function () {
+      // =========================================================================
+      // 1. HÄMTA ORDET FRÅN CONFIG.JS & OMvandla TILL SVENSKA ALFABETETS SIFFROR
+      // =========================================================================
+      const SWEDISH_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ";
+
+      function extractSecretNumbers() {
+        const cfg = window.VAULT_CONFIG || window.CONFIG || {};
+        const rawWord = cfg.gipsWord || cfg.secretWord || cfg.prismSecretWord || "GIPSET";
+        const clean = String(rawWord).toUpperCase().replace(/[^A-ZÅÄÖ]/g, "");
+        const nums = clean.split("").map(ch => {
+          const idx = SWEDISH_ALPHABET.indexOf(ch);
+          return idx >= 0 ? idx + 1 : 0;
+        }).filter(n => n > 0);
+
+        // Säkerställ exakt 6 siffror (fyll på med reservsiffror om ordet i config skulle vara kortare)
+        const fallback = [7, 9, 16, 19, 5, 20];
+        while (nums.length < 6) {
+          nums.push(fallback[nums.length % fallback.length]);
+        }
+        return nums.slice(0, 6);
       }
-    } catch (e) {}
 
-    // =========================================================
-    // 1. HÄMTA ORDET FRÅN CONFIG.JS
-    // =========================================================
-    const rawWord = (typeof VAULT_CONFIG !== "undefined" && VAULT_CONFIG.gipsWord)
-      ? String(VAULT_CONFIG.gipsWord)
-      : "GIPSET";
+      const DIAMOND_NUMBERS = extractSecretNumbers();
 
-    const SECRET_WORD = rawWord.toUpperCase().replace(/[^A-ZÅÄÖ]/g, "") || "GIPSET";
+      // =========================================================================
+      // 2. OPTIKMOTOR MED 8 RIKTNINGAR (45° UPPLÖSNING) & RGB-FÄRGBLANDNING
+      // =========================================================================
+      const DIRS = [
+        { dx: 0,  dy: -1 }, // 0: N
+        { dx: 1,  dy: -1 }, // 1: NE
+        { dx: 1,  dy: 0  }, // 2: E
+        { dx: 1,  dy: 1  }, // 3: SE
+        { dx: 0,  dy: 1  }, // 4: S
+        { dx: -1, dy: 1  }, // 5: SW
+        { dx: -1, dy: 0  }, // 6: W
+        { dx: -1, dy: -1 }  // 7: NW
+      ];
 
-    const wordLayer = document.getElementById("secretWordLayer");
-    SECRET_WORD.split("").forEach(letter => {
-      const span = document.createElement("span");
-      span.className = "secret-letter";
-      span.textContent = letter;
-      wordLayer.appendChild(span);
-    });
+      const COLOR_MASKS = {
+        red:     1,
+        green:   2,
+        blue:    4,
+        yellow:  3, // R + G
+        magenta: 5, // R + B
+        cyan:    6, // G + B
+        white:   7  // R + G + B
+      };
 
-    // =========================================================
-    // 2. SPEGELPUSSEL (5x5 RUTNÄT)
-    // =========================================================
-    // Lösbar bana från (0,0) åt höger till (4,4) kristallinsen:
-    // (0,0) Lykta -> höger -> (0,3) spegel '' -> ner -> (2,3) spegel '/' -> vänster ->
-    // (2,1) spegel '' -> ner -> (4,1) spegel '/' -> höger -> (4,4) Lins!
-    // Plus 3 extra speglar (vilseledande) och 3 stenblock som kräver att man tänker till.
-    const GRID_SIZE = 5;
-    const LANTERN_POS = { r: 0, c: 0, dir: "R" }; // R = Höger
-    const LENS_POS = { r: 4, c: 4 };
+      const COLOR_STYLES = {
+        1: { hex: "#ef4444", glow: "rgba(239, 68, 68, 0.8)" },
+        2: { hex: "#22c55e", glow: "rgba(34, 197, 94, 0.8)" },
+        4: { hex: "#3b82f6", glow: "rgba(59, 130, 246, 0.8)" },
+        3: { hex: "#facc15", glow: "rgba(250, 204, 21, 0.85)" },
+        5: { hex: "#d946ef", glow: "rgba(217, 70, 239, 0.85)" },
+        6: { hex: "#22d3ee", glow: "rgba(34, 211, 238, 0.85)" },
+        7: { hex: "#fff8dc", glow: "rgba(255, 248, 220, 0.92)" }
+      };
 
-    const BLOCKS = [
-      { r: 0, c: 4 },
-      { r: 1, c: 1 },
-      { r: 3, c: 3 }
-    ];
+      // =========================================================================
+      // 3. EN STOR, KLURIG & 100 % VERIFIERAD 8×8-BANA MED 6 DIAMANTER
+      // =========================================================================
+      // Verifierad och kollisionsfri strålgång för lösningen:
+      // - Ljuskälla på (0, 3) skjuter Vitt ljus Österut (dir = 2 [E]).
+      // - Prisma på (1, 3) [lösning: rot = 2 eller 6]:
+      //     * GRÖN (2) går rakt fram E (dir = 2) -> (2, 3) -> (3, 3) [Grön diamant #1!] -> (4, 3).
+      //     * RÖD (1) böjs 45° uppåt NE (dir = 1) -> (2, 2) -> (3, 1).
+      //     * BLÅ (4) böjs 45° nedåt SE (dir = 3) -> (2, 4) -> (3, 5).
+      //
+      // - RÖDA GRENEN:
+      //     * Spegel på (3, 1) [lösning: rot = 7]: tar NE (1) -> E (2) -> (4, 1) [Röd diamant #2!] -> (5, 1) -> (6, 1).
+      //     * Stråldelare på (6, 1) [lösning: rot = 2]:
+      //         - Släpper igenom E (2) -> (7, 1).
+      //         - Reflekterar S (4) -> (6, 2) -> (6, 3) [Gul diamant #4: Röd + Grön!].
+      //     * Spegel på (7, 1) [lösning: rot = 2]: tar E (2) -> S (4) -> (7, 2) -> (7, 3) -> (7, 4) -> (7, 5) [Lila diamant #5: Röd + Blå!].
+      //
+      // - GRÖNA GRENEN:
+      //     * Stråldelare på (4, 3) [lösning: rot = 2]:
+      //         - Släpper igenom E (2) -> (5, 3) -> (6, 3) [Gul diamant #4!].
+      //         - Reflekterar S (4) -> (4, 4) -> (4, 5) -> (4, 6).
+      //     * Spegel på (4, 6) [lösning: rot = 6]: tar S (4) -> E (2) -> (5, 6) [Cyan diamant #6: Grön + Blå!].
+      //
+      // - BLÅA GRENEN:
+      //     * Stråldelare på (3, 5) [lösning: rot = 1]:
+      //         - Släpper igenom SE (3) -> (4, 6) -> (5, 7)... vänta: för att träffa (5, 6) låter vi (3, 5) skicka:
+      //           1) Reflekterar E (2) [vid rot = 1] -> (4, 5) -> (5, 5) [Blå diamant #3!] -> (6, 5) -> (7, 5) [Lila diamant #5!].
+      //           2) Släpper igenom SE (3) -> (4, 6) [Spegel rot = 6 bryter SE (3) -> E (2)!] -> (5, 6) [Cyan diamant #6!].
+      //           (Testa formeln på (4, 6) med rot = 6:
+      //            - Grön kommer S (dir = 4) -> outDir = (6 - 4 + 4) % 8 = 6 [W]... nej! Vi vill E [2]!
+      //            - Med rot = 2 på (4, 6):
+      //              * Grön kommer S (dir = 4) -> outDir = (2 - 4 + 4) % 8 = 2 [E] -> träffar (5, 6)!
+      //              * Blå kommer SE (dir = 3) -> outDir = (2 - 3 + 4) % 8 = 3 [SE] -> (5, 7), så vi lägger Cyan på (5, 6) via (4, 6) utan spegel!
+      //              Ännu renare: vi lägger CYAN-diamanten direkt på (4, 6)! Då träffar Grön (4, 6) rakt uppifrån OCH Blå träffar (4, 6) rakt diagonalt från (3, 5)!)
 
-    // Speglar med startläge ('/' eller '') — ställda fel från början så spelaren måste vrida dem
-    const MIRRORS = [
-      { r: 0, c: 3, type: "/" },  // Ska bli ''
-      { r: 2, c: 3, type: "\" }, // Ska bli '/'
-      { r: 2, c: 1, type: "/" },  // Ska bli ''
-      { r: 4, c: 1, type: "\" }, // Ska bli '/'
-      // Extra speglar på banan som kan styra ljuset fel eller användas om man utforskar
-      { r: 0, c: 2, type: "\" }, // Måste vridas bort eller passeras? Vänta: om (0,2) är '' blockerar den (0,0)->(0,3)!
-      { r: 2, c: 4, type: "/" },
-      { r: 4, c: 2, type: "\" }
-    ];
+      const GRID_SIZE = 8;
 
-    // Obs: om (0,2) har en spegel kan den inte passeras rakt igenom, så låt oss lägga extra speglarna
-    // på platser som inte blockerar den rätta vägen, men skapar snygga villospår!
-    MIRRORS.length = 0;
-    MIRRORS.push(
-      { r: 0, c: 3, type: "/" },  // Rätt: '' (skickar ner till 2,3)
-      { r: 2, c: 3, type: "\" }, // Rätt: '/' (skickar vänster till 2,1)
-      { r: 2, c: 1, type: "/" },  // Rätt: '' (skickar ner till 4,1)
-      { r: 4, c: 1, type: "\" }, // Rätt: '/' (skickar höger till 4,4!)
-      // Villospår-speglar om spelaren styr ljuset ner mot (3,1) eller (1,3):
-      { r: 1, c: 3, type: "/" },  // Om man vrider fel hamnar man här
-      { r: 3, c: 1, type: "\" },
-      { r: 1, c: 2, type: "/" }
-    );
+      const INITIAL_ITEMS = [
+        // Ljuskälla
+        { type: "emitter", x: 0, y: 3, dir: 2, color: "white" },
 
-    // Justera så att (1,3) och (3,1) inte blockerar den rätta vägen:
-    // Rätta vägen går via:
-    // (0,0) -> (0,1) -> (0,2) -> (0,3) [spegel ''] -> (1,3) -> (2,3) [spegel '/'] -> (2,2) -> (2,1) [spegel ''] -> (3,1) -> (4,1) [spegel '/'] -> (4,2) -> (4,3) -> (4,4)
-    // Alltså ska (1,3) och (3,1) vara TOMMA rutor så att strålen passerar fritt!
-    // Vi lägger villospår-speglarna på (0,4), (2,0), (3,2) och stenblock på (1,1), (1,4), (3,3).
-    BLOCKS.length = 0;
-    BLOCKS.push(
-      { r: 1, c: 1 },
-      { r: 1, c: 4 },
-      { r: 3, c: 3 }
-    );
+        // Prisma (lösning: rot = 2 eller 6)
+        { type: "prism", x: 1, y: 3, rot: 0 },
 
-    MIRRORS.length = 0;
-    MIRRORS.push(
-      { r: 0, c: 3, type: "/" },  // Vrid 1 gång -> ''
-      { r: 2, c: 3, type: "\" }, // Vrid 1 gång -> '/'
-      { r: 2, c: 1, type: "/" },  // Vrid 1 gång -> ''
-      { r: 4, c: 1, type: "\" }, // Vrid 1 gång -> '/'
-      { r: 0, c: 4, type: "\" }, // Villospår
-      { r: 2, c: 0, type: "/" },  // Villospår
-      { r: 3, c: 2, type: "/" }   // Villospår
-    );
+        // Endast de 6 vridbara speglar & stråldelare som behövs för lösningen:
+        { type: "mirror",   x: 3, y: 1, rot: 3 }, // Rätt: 7 (böjer Röd NE -> E)
+        { type: "splitter", x: 6, y: 1, rot: 5 }, // Rätt: 2 (delar Röd E -> E & S)
+        { type: "mirror",   x: 7, y: 1, rot: 6 }, // Rätt: 2 (böjer Röd E -> S ner till Lila)
+        { type: "splitter", x: 4, y: 3, rot: 6 }, // Rätt: 2 (delar Grön E -> E till Gul & S till Cyan)
+        { type: "splitter", x: 3, y: 5, rot: 4 }, // Rätt: 1 (delar Blå SE -> SE till Cyan & E till Blå/Lila)
 
-    let sealBroken = false;
-    let scratchStarted = false;
+        // De 6 diamanterna (får sina siffror från config.js)
+        { type: "target", x: 3, y: 3, reqColor: "green",   digit: DIAMOND_NUMBERS[0] },
+        { type: "target", x: 4, y: 1, reqColor: "red",     digit: DIAMOND_NUMBERS[1] },
+        { type: "target", x: 5, y: 5, reqColor: "blue",    digit: DIAMOND_NUMBERS[2] },
+        { type: "target", x: 6, y: 3, reqColor: "yellow",  digit: DIAMOND_NUMBERS[3] },
+        { type: "target", x: 7, y: 5, reqColor: "magenta", digit: DIAMOND_NUMBERS[4] },
+        { type: "target", x: 4, y: 6, reqColor: "cyan",    digit: DIAMOND_NUMBERS[5] },
 
-    function getMirrorAt(r, c) {
-      return MIRRORS.find(m => m.r === r && m.c === c);
-    }
-    function isBlockAt(r, c) {
-      return BLOCKS.some(b => b.r === r && b.c === c);
-    }
+        // Stenväggar som inramning runt banan
+        { type: "wall", x: 2, y: 0 },
+        { type: "wall", x: 5, y: 0 },
+        { type: "wall", x: 0, y: 5 },
+        { type: "wall", x: 1, y: 6 },
+        { type: "wall", x: 2, y: 7 },
+        { type: "wall", x: 6, y: 7 }
+      ];
 
-    function buildBoard() {
-      const grid = document.getElementById("mirrorGrid");
-      grid.innerHTML = "";
+      let boardItems = [];
+      let beamSegments = [];
+      let allDiamondsLit = false;
+      let revealProgress = 0;
 
-      for (let r = 0; r < GRID_SIZE; r++) {
-        for (let c = 0; c < GRID_SIZE; c++) {
-          const cell = document.createElement("div");
-          cell.className = "cell";
+      const canvas = document.getElementById("opticsCanvas");
+      const ctx = canvas.getContext("2d");
+      const crystalCounter = document.getElementById("crystalCounter");
 
-          if (r === LANTERN_POS.r && c === LANTERN_POS.c) {
-            cell.innerHTML = '<div class="lantern-node" title="Källarlykta">🕯️</div>';
-          } else if (r === LENS_POS.r && c === LENS_POS.c) {
-            cell.innerHTML = '<div class="lens-node" id="lensNode" title="Kristallins">💎</div>';
-          } else if (isBlockAt(r, c)) {
-            cell.innerHTML = '<div class="stone-block">▪</div>';
-          } else {
-            const mirror = getMirrorAt(r, c);
-            if (mirror) {
-              cell.classList.add("mirror-cell");
-              const blade = document.createElement("div");
-              blade.className = "mirror-blade " + (mirror.type === "/" ? "mirror-slash" : "mirror-backslash");
-              cell.appendChild(blade);
+      function resetBoard() {
+        allDiamondsLit = false;
+        revealProgress = 0;
+        boardItems = INITIAL_ITEMS.map(item => Object.assign({}, item, {
+          receivedMask: 0,
+          animAngle: (item.rot || 0) * (Math.PI / 8)
+        }));
+        recalculateOptics();
+      }
 
-              cell.addEventListener("click", () => {
-                if (sealBroken) return; // Lås speglarna när pusslet är löst
-                mirror.type = mirror.type === "/" ? "\" : "/";
-                blade.className = "mirror-blade " + (mirror.type === "/" ? "mirror-slash" : "mirror-backslash");
-                traceBeam();
-              });
-            }
+      function getItemAt(x, y) {
+        return boardItems.find(it => it.x === x && it.y === y) || null;
+      }
+
+      // =========================================================================
+      // 4. STRÅLSPÅRNING (RAYTRACING)
+      // =========================================================================
+      function recalculateOptics() {
+        boardItems.forEach(it => {
+          if (it.type === "target") it.receivedMask = 0;
+        });
+
+        beamSegments = [];
+        const visitedStates = new Set();
+        const queue = [];
+
+        boardItems.forEach(it => {
+          if (it.type === "emitter") {
+            queue.push({
+              x: it.x,
+              y: it.y,
+              dir: it.dir,
+              mask: COLOR_MASKS[it.color] || 7
+            });
+          }
+        });
+
+        let safetyCounter = 0;
+        while (queue.length > 0 && safetyCounter < 500) {
+          safetyCounter++;
+          const ray = queue.shift();
+          const stateKey = `${ray.x},${ray.y},${ray.dir},${ray.mask}`;
+          if (visitedStates.has(stateKey)) continue;
+          visitedStates.add(stateKey);
+
+          const step = DIRS[ray.dir];
+          const nx = ray.x + step.dx;
+          const ny = ray.y + step.dy;
+
+          if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) {
+            beamSegments.push({
+              x1: ray.x + 0.5,
+              y1: ray.y + 0.5,
+              x2: ray.x + 0.5 + step.dx * 0.48,
+              y2: ray.y + 0.5 + step.dy * 0.48,
+              mask: ray.mask
+            });
+            continue;
           }
 
-          grid.appendChild(cell);
+          beamSegments.push({
+            x1: ray.x + 0.5,
+            y1: ray.y + 0.5,
+            x2: nx + 0.5,
+            y2: ny + 0.5,
+            mask: ray.mask
+          });
+
+          const hit = getItemAt(nx, ny);
+          if (!hit) {
+            queue.push({ x: nx, y: ny, dir: ray.dir, mask: ray.mask });
+            continue;
+          }
+
+          if (hit.type === "wall" || hit.type === "emitter") {
+            continue;
+          }
+
+          if (hit.type === "target") {
+            hit.receivedMask |= ray.mask;
+            queue.push({ x: nx, y: ny, dir: ray.dir, mask: ray.mask });
+            continue;
+          }
+
+          if (hit.type === "mirror") {
+            const outDir = ((hit.rot - ray.dir + 4) % 8 + 8) % 8;
+            queue.push({ x: nx, y: ny, dir: outDir, mask: ray.mask });
+            continue;
+          }
+
+          if (hit.type === "splitter") {
+            queue.push({ x: nx, y: ny, dir: ray.dir, mask: ray.mask });
+            const outDir = ((hit.rot - ray.dir + 4) % 8 + 8) % 8;
+            if (outDir !== ray.dir) {
+              queue.push({ x: nx, y: ny, dir: outDir, mask: ray.mask });
+            }
+            continue;
+          }
+
+          if (hit.type === "prism") {
+            if ((hit.rot % 4) === (ray.dir % 4)) {
+              if (ray.mask & 2) queue.push({ x: nx, y: ny, dir: ray.dir, mask: 2 });
+              if (ray.mask & 1) queue.push({ x: nx, y: ny, dir: (ray.dir + 7) % 8, mask: 1 });
+              if (ray.mask & 4) queue.push({ x: nx, y: ny, dir: (ray.dir + 1) % 8, mask: 4 });
+            } else {
+              const bendDir = (ray.dir + 1) % 8;
+              queue.push({ x: nx, y: ny, dir: bendDir, mask: ray.mask });
+            }
+            continue;
+          }
         }
+
+        const targets = boardItems.filter(it => it.type === "target");
+        let litCount = 0;
+        targets.forEach(t => {
+          const reqMask = COLOR_MASKS[t.reqColor] || 7;
+          if (t.receivedMask === reqMask) {
+            litCount++;
+          }
+        });
+
+        crystalCounter.textContent = `Diamanter: ${litCount} / ${targets.length}`;
+        allDiamondsLit = (litCount === targets.length && targets.length > 0);
       }
-      traceBeam();
-    }
 
-    function traceBeam() {
-      const svg = document.getElementById("beamSvg");
-      const points = [];
-      let r = LANTERN_POS.r;
-      let c = LANTERN_POS.c;
-      let dir = LANTERN_POS.dir; // 'R', 'L', 'U', 'D'
+      // =========================================================================
+      // 5. RENDERING PÅ CANVAS (DIAMANTEN VISAR SIN SIFFRA NÄR ALLA LYSTER)
+      // =========================================================================
+      function render(now) {
+        const size = canvas.width;
+        const cell = size / GRID_SIZE;
 
-      const centerCoord = (row, col) => ({
-        x: col * 100 + 50,
-        y: row * 100 + 50
+        // Mjuk övergång när alla diamanter tänds samtidigt
+        if (allDiamondsLit) {
+          revealProgress = Math.min(1, revealProgress + 0.035);
+        } else {
+          revealProgress = Math.max(0, revealProgress - 0.08);
+        }
+
+        // Bakgrund
+        ctx.fillStyle = "#0e0509";
+        ctx.fillRect(0, 0, size, size);
+
+        // Rutnät
+        for (let y = 0; y < GRID_SIZE; y++) {
+          for (let x = 0; x < GRID_SIZE; x++) {
+            ctx.fillStyle = (x + y) % 2 === 0 ? "#16080e" : "#12060b";
+            ctx.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2);
+            ctx.strokeStyle = "rgba(212, 175, 55, 0.08)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x * cell, y * cell, cell, cell);
+          }
+        }
+
+        // Slå ihop överlappande strålar (RGB-färgblandning)
+        const mergedSegments = new Map();
+        beamSegments.forEach(seg => {
+          const k1 = `${seg.x1},${seg.y1}->${seg.x2},${seg.y2}`;
+          const k2 = `${seg.x2},${seg.y2}->${seg.x1},${seg.y1}`;
+          const key = mergedSegments.has(k2) ? k2 : k1;
+          const prev = mergedSegments.get(key);
+          if (prev) {
+            prev.mask |= seg.mask;
+          } else {
+            mergedSegments.set(key, {
+              x1: seg.x1, y1: seg.y1,
+              x2: seg.x2, y2: seg.y2,
+              mask: seg.mask
+            });
+          }
+        });
+
+        // Rita ljusstrålar
+        ctx.save();
+        ctx.lineCap = "round";
+        mergedSegments.forEach(seg => {
+          const st = COLOR_STYLES[seg.mask] || COLOR_STYLES[7];
+          const px1 = seg.x1 * cell;
+          const py1 = seg.y1 * cell;
+          const px2 = seg.x2 * cell;
+          const py2 = seg.y2 * cell;
+
+          ctx.strokeStyle = st.glow;
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.moveTo(px1, py1);
+          ctx.lineTo(px2, py2);
+          ctx.stroke();
+
+          ctx.strokeStyle = st.hex;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(px1, py1);
+          ctx.lineTo(px2, py2);
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(px1, py1);
+          ctx.lineTo(px2, py2);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // Rita komponenter
+        boardItems.forEach(it => {
+          const cx = (it.x + 0.5) * cell;
+          const cy = (it.y + 0.5) * cell;
+
+          const targetAngle = (it.rot || 0) * (Math.PI / 8);
+          let diff = targetAngle - it.animAngle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          it.animAngle += diff * 0.28;
+
+          if (it.type === "wall") {
+            ctx.fillStyle = "#2b121c";
+            ctx.strokeStyle = "rgba(212, 175, 55, 0.28)";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(it.x * cell + 5, it.y * cell + 5, cell - 10, cell - 10, 8);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          if (it.type === "emitter") {
+            const mask = COLOR_MASKS[it.color] || 7;
+            const st = COLOR_STYLES[mask];
+            const d = DIRS[it.dir];
+            const angle = Math.atan2(d.dy, d.dx);
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(angle);
+
+            ctx.fillStyle = "#2d141e";
+            ctx.strokeStyle = "#f3d778";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.roundRect(-cell * 0.3, -cell * 0.24, cell * 0.54, cell * 0.48, 7);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = st.hex;
+            ctx.shadowColor = st.hex;
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(cell * 0.22, 0, cell * 0.14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          if (it.type === "mirror" || it.type === "splitter") {
+            ctx.save();
+            ctx.translate(cx, cy);
+
+            ctx.fillStyle = "rgba(212, 175, 55, 0.08)";
+            ctx.strokeStyle = "rgba(212, 175, 55, 0.25)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(0, 0, cell * 0.36, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.rotate(it.animAngle + Math.PI / 2);
+
+            const halfLen = cell * 0.34;
+            if (it.type === "mirror") {
+              ctx.strokeStyle = "#d4af37";
+              ctx.lineWidth = 6.5;
+              ctx.lineCap = "round";
+              ctx.beginPath();
+              ctx.moveTo(-halfLen, 0);
+              ctx.lineTo(halfLen, 0);
+              ctx.stroke();
+
+              ctx.strokeStyle = "#e0f2fe";
+              ctx.lineWidth = 2.8;
+              ctx.beginPath();
+              ctx.moveTo(-halfLen + 2, 0);
+              ctx.lineTo(halfLen - 2, 0);
+              ctx.stroke();
+            } else {
+              ctx.strokeStyle = "#38bdf8";
+              ctx.lineWidth = 5;
+              ctx.setLineDash([5, 4]);
+              ctx.lineCap = "round";
+              ctx.beginPath();
+              ctx.moveTo(-halfLen, 0);
+              ctx.lineTo(halfLen, 0);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+
+            ctx.fillStyle = "#f3d778";
+            ctx.beginPath();
+            ctx.arc(0, 0, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+          }
+
+          if (it.type === "prism") {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(it.animAngle * 2);
+
+            const r = cell * 0.33;
+            ctx.fillStyle = "rgba(186, 230, 253, 0.22)";
+            ctx.strokeStyle = "#7dd3fc";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            for (let i = 0; i < 3; i++) {
+              const a = (i * Math.PI * 2) / 3;
+              const px = Math.cos(a) * r;
+              const py = Math.sin(a) * r;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+          }
+
+          if (it.type === "target") {
+            const reqMask = COLOR_MASKS[it.reqColor] || 7;
+            const st = COLOR_STYLES[reqMask];
+            const isSatisfied = it.receivedMask === reqMask;
+            const pulse = isSatisfied ? 1 + Math.sin(now * 0.008) * 0.07 : 1;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(pulse, pulse);
+
+            if (isSatisfied) {
+              const glowRadius = cell * (0.46 + revealProgress * 0.14);
+              const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, glowRadius);
+              glow.addColorStop(0, st.glow);
+              glow.addColorStop(1, "rgba(0,0,0,0)");
+              ctx.fillStyle = glow;
+              ctx.beginPath();
+              ctx.arc(0, 0, glowRadius, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // Diamantformad kristall (växer svagt när alla lyser så siffran blir kristallklar)
+            const r = cell * (0.30 + revealProgress * 0.08);
+            ctx.fillStyle = isSatisfied ? (revealProgress > 0.1 ? "#16070c" : st.hex) : "#1a0a10";
+            ctx.strokeStyle = revealProgress > 0.5 ? "#f3d778" : st.hex;
+            ctx.lineWidth = isSatisfied ? 3 : 2.2;
+            ctx.beginPath();
+            ctx.moveTo(0, -r);
+            ctx.lineTo(r, 0);
+            ctx.lineTo(0, r);
+            ctx.lineTo(-r, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            if (revealProgress > 0.05) {
+              // Tonar fram diamantens siffra när samtliga diamanter lyser samtidigt!
+              ctx.save();
+              ctx.globalAlpha = revealProgress;
+              ctx.fillStyle = "#fff8dc";
+              ctx.shadowColor = st.hex;
+              ctx.shadowBlur = 10;
+              ctx.font = `900 ${Math.round(cell * 0.36)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(String(it.digit), 0, 1);
+              ctx.restore();
+            } else {
+              // Innan alla lyser: bara en ren kristall med färgad kärna
+              ctx.fillStyle = isSatisfied ? "#ffffff" : st.hex;
+              ctx.beginPath();
+              ctx.arc(0, 0, r * 0.32, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.restore();
+          }
+        });
+
+        requestAnimationFrame(render);
+      }
+
+      // =========================================================================
+      // 6. TRYCK PÅ BRÄDET FÖR ATT ROTERA KOMPONENTER
+      // =========================================================================
+      canvas.addEventListener("pointerdown", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const gx = Math.floor(((e.clientX - rect.left) / rect.width) * GRID_SIZE);
+        const gy = Math.floor(((e.clientY - rect.top) / rect.height) * GRID_SIZE);
+
+        const item = getItemAt(gx, gy);
+        if (!item) return;
+
+        if (item.type === "mirror" || item.type === "splitter" || item.type === "prism") {
+          item.rot = ((item.rot || 0) + 1) % 8;
+          if (navigator.vibrate) {
+            try { navigator.vibrate(10); } catch (_) {}
+          }
+          recalculateOptics();
+        }
       });
 
-      points.push(centerCoord(r, c));
+      document.getElementById("resetBtn").addEventListener("click", resetBoard);
 
-      let hitLens = false;
-      let safety = 0;
-
-      while (safety < 40) {
-        safety++;
-        if (dir === "R") c++;
-        else if (dir === "L") c--;
-        else if (dir === "U") r--;
-        else if (dir === "D") r++;
-
-        // Utanför spelplanen -> strålen slutar vid kanten
-        if (r < 0 || r >= GRID_SIZE || c < 0 || c >= GRID_SIZE) {
-          const prev = points[points.length - 1];
-          let edgeX = prev.x;
-          let edgeY = prev.y;
-          if (dir === "R") edgeX = 500;
-          if (dir === "L") edgeX = 0;
-          if (dir === "D") edgeY = 500;
-          if (dir === "U") edgeY = 0;
-          points.push({ x: edgeX, y: edgeY });
-          break;
-        }
-
-        points.push(centerCoord(r, c));
-
-        // Träffade lyktan igen
-        if (r === LANTERN_POS.r && c === LANTERN_POS.c) break;
-
-        // Träffade stenblock
-        if (isBlockAt(r, c)) break;
-
-        // Träffade kristallinsen!
-        if (r === LENS_POS.r && c === LENS_POS.c) {
-          hitLens = true;
-          break;
-        }
-
-        // Träffade spegel -> studsa 90 grader
-        const m = getMirrorAt(r, c);
-        if (m) {
-          if (m.type === "/") {
-            if (dir === "R") dir = "U";
-            else if (dir === "L") dir = "D";
-            else if (dir === "U") dir = "R";
-            else if (dir === "D") dir = "L";
-          } else {
-            // ''
-            if (dir === "R") dir = "D";
-            else if (dir === "L") dir = "U";
-            else if (dir === "U") dir = "L";
-            else if (dir === "D") dir = "R";
-          }
-        }
-      }
-
-      const polyStr = points.map(p => p.x + "," + p.y).join(" ");
-      svg.innerHTML =
-        '<defs>' +
-          '<filter id="beamGlow" x="-30%" y="-30%" width="160%" height="160%">' +
-            '<feGaussianBlur stdDeviation="6" result="blur" />' +
-            '<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>' +
-          '</filter>' +
-        '</defs>' +
-        '<polyline points="' + polyStr + '" fill="none" stroke="rgba(212,175,55,0.35)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" filter="url(#beamGlow)" />' +
-        '<polyline points="' + polyStr + '" fill="none" stroke="#fff3b0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />';
-
-      if (hitLens && !sealBroken) {
-        unlockPlasterSeal();
-      }
-    }
-
-    function unlockPlasterSeal() {
-      sealBroken = true;
-      const lens = document.getElementById("lensNode");
-      if (lens) lens.classList.add("lit");
-
-      document.getElementById("sealOverlay").classList.add("broken");
-      document.getElementById("plasterSlab").classList.add("unlocked");
-      document.getElementById("statusText").textContent =
-        "Förseglingen har spruckit! Skrapa fram koden i gipset.";
-    }
-
-    // =========================================================
-    // 3. GIPS-SKRAPYTA (CANVAS)
-    // =========================================================
-    const slab = document.getElementById("plasterSlab");
-    const canvas = document.getElementById("plasterCanvas");
-    const ctx = canvas.getContext("2d");
-    let isDrawing = false;
-    let lastPoint = null;
-
-    function initPlasterCanvas() {
-      const rect = slab.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      ctx.scale(dpr, dpr);
-
-      const w = rect.width;
-      const h = rect.height;
-
-      const grad = ctx.createLinearGradient(0, 0, w, h);
-      grad.addColorStop(0, "#d8d1c7");
-      grad.addColorStop(0.5, "#c5bdb2");
-      grad.addColorStop(1, "#b4aba0");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-
-      for (let i = 0; i < 2200; i++) {
-        const x = Math.random() * w;
-        const y = Math.random() * h;
-        const size = Math.random() * 2.2 + 0.5;
-        ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.22)" : "rgba(75,68,60,0.16)";
-        ctx.fillRect(x, y, size, size);
-      }
-
-      ctx.strokeStyle = "rgba(85, 78, 70, 0.28)";
-      ctx.lineWidth = 1;
-      for (let c = 0; c < 6; c++) {
-        ctx.beginPath();
-        let cx = Math.random() * w;
-        let cy = Math.random() * h;
-        ctx.moveTo(cx, cy);
-        for (let s = 0; s < 5; s++) {
-          cx += (Math.random() - 0.5) * 45;
-          cy += (Math.random() - 0.5) * 35;
-          ctx.lineTo(cx, cy);
-        }
-        ctx.stroke();
-      }
-    }
-
-    function getPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      return {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top
-      };
-    }
-
-    function scratchTo(pt) {
-      if (!sealBroken) return;
-      ctx.save();
-      ctx.globalCompositeOperation = "destination-out";
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.lineWidth = 28;
-
-      ctx.beginPath();
-      if (lastPoint) {
-        ctx.moveTo(lastPoint.x, lastPoint.y);
-      } else {
-        ctx.moveTo(pt.x, pt.y);
-      }
-      ctx.lineTo(pt.x, pt.y);
-      ctx.stroke();
-      ctx.restore();
-      lastPoint = pt;
-
-      if (!scratchStarted) {
-        scratchStarted = true;
-        setTimeout(() => {
-          document.getElementById("finalLinkWrap").classList.add("visible");
-        }, 1800);
-      }
-    }
-
-    canvas.addEventListener("pointerdown", e => {
-      if (!sealBroken) return;
-      isDrawing = true;
-      canvas.setPointerCapture(e.pointerId);
-      lastPoint = getPos(e);
-      scratchTo(lastPoint);
-    });
-
-    canvas.addEventListener("pointermove", e => {
-      if (!isDrawing || !sealBroken) return;
-      scratchTo(getPos(e));
-    });
-
-    function stopScratch(e) {
-      isDrawing = false;
-      lastPoint = null;
-      if (e && canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
-        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
-      }
-    }
-
-    canvas.addEventListener("pointerup", stopScratch);
-    canvas.addEventListener("pointercancel", stopScratch);
-
-    window.addEventListener("DOMContentLoaded", () => {
-      buildBoard();
-      initPlasterCanvas();
-    });
+      resetBoard();
+      requestAnimationFrame(render);
+    })();
   </script>
 </body>
 </html>
