@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Akt 3 - Signalkod</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Reservstilar så att förhandsvisningen alltid matchar Vinkällarens style.css */
+    :root {
+      --bg-dark: #0f070a;
+      --bg-card: #1c0e14;
+      --bg-card-elevated: #29141d;
+      --wine-primary: #7a1c36;
+      --wine-hover: #962343;
+      --gold: #d4af37;
+      --gold-light: #f3d778;
+      --text-main: #f8f1f3;
+      --text-muted: #b89ea6;
+      --success: #2e8b57;
+      --error: #c93b3b;
+      --border: rgba(212, 175, 55, 0.25);
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      min-height: 100vh;
+      background-color: var(--bg-dark);
+      background-image: radial-gradient(circle at 50% 0%, #2a101a 0%, #0f070a 80%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      font-size: 16px;
+    }
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .hud-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+    .act-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+    .code-slots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .code-slot {
+      width: 30px;
+      height: 34px;
+      border-radius: 6px;
+      background: #12060a;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+    }
+    .code-slot.unlocked {
+      background: rgba(212, 175, 55, 0.22);
+      border-color: var(--gold);
+      color: var(--gold-light);
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.3);
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+    h2 {
+      font-size: 1.12rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    p {
+      color: var(--text-main);
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #100509;
+      color: #fff;
+      font-size: 1.05rem;
+      text-align: center;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: linear-gradient(135deg, var(--wine-primary), #541023);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      transition: transform 0.1s ease, background 0.2s ease;
+      touch-action: manipulation;
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #d4af37, #aa8418);
+      color: #1a0b10;
+      border: none;
+    }
+    .btn-secondary {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border);
+      color: var(--gold-light);
+      margin-top: 8px;
+    }
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: center;
+      display: none;
+    }
+    .feedback.error {
+      display: block;
+      background: rgba(201, 59, 59, 0.18);
+      border: 1px solid var(--error);
+      color: #ff9c9c;
+    }
+    .feedback.success {
+      display: block;
+      background: rgba(46, 139, 87, 0.2);
+      border: 1px solid var(--success);
+      color: #8ce6b3;
+    }
+    .digit-reveal {
+      text-align: center;
+      padding: 22px 14px;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, rgba(20, 8, 13, 0.95) 70%);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      margin: 14px 0;
+    }
+    .digit-big {
+      font-size: 4rem;
+      font-weight: 900;
+      color: var(--gold-light);
+      text-shadow: 0 0 25px rgba(212, 175, 55, 0.65);
+      line-height: 1.1;
+      margin: 8px 0;
+    }
+
+    /* Knappsats */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 280px;
+      margin: 16px auto;
+    }
+    .keypad-btn {
+      background: #14070b;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      transition: all 0.08s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+    }
+    .keypad-btn .num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--gold-light);
+    }
+    .keypad-btn .letters {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      margin-top: 2px;
+      min-height: 1em;
+    }
+    .keypad-btn.lit {
+      background: var(--gold);
+      border-color: #fff3b0;
+      box-shadow: 0 0 22px rgba(212, 175, 55, 0.9);
+      transform: scale(0.95);
+    }
+    .keypad-btn.lit .num,
+    .keypad-btn.lit .letters {
+      color: #12090d;
+    }
+    .keypad-spacer {
+      visibility: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="hud" class="hud-bar"></div>
+
+    <div class="card" id="puzzleCard">
+      <h2>Akt 3 • Del 3: Slutsignalen</h2>
+      <p class="muted">Slå på ljudet, titta på knapparna och lyssna på knapptryckningarna.</p>
+
+      <div class="keypad" id="keypad" aria-label="Knapptelefon">
+        <div class="keypad-btn" id="key-1"><span class="num">1</span></div>
+        <div class="keypad-btn" id="key-2"><span class="num">2</span></div>
+        <div class="keypad-btn" id="key-3"><span class="num">3</span></div>
+        <div class="keypad-btn" id="key-4"><span class="num">4</span></div>
+        <div class="keypad-btn" id="key-5"><span class="num">5</span></div>
+        <div class="keypad-btn" id="key-6"><span class="num">6</span></div>
+        <div class="keypad-btn" id="key-7"><span class="num">7</span></div>
+        <div class="keypad-btn" id="key-8"><span class="num">8</span></div>
+        <div class="keypad-btn" id="key-9"><span class="num">9</span></div>
+        <div class="keypad-spacer"></div>
+        <div class="keypad-btn" id="key-0"><span class="num">0</span></div>
+        <div class="keypad-spacer"></div>
+      </div>
+
+      <button class="btn btn-secondary" id="playBtn" onclick="playSequence()">▶ Spela upp tonsekvens</button>
+
+      <div style="margin-top:16px;">
+        <input type="text" id="wordInput" placeholder="SVAR" autocomplete="off" />
+        <button class="btn" onclick="checkWord()">Lås upp sista siffran →</button>
+      </div>
+      <div id="feedback" class="feedback"></div>
+    </div>
+
+    <div class="card" id="rewardCard" style="display:none;">
+      <div class="digit-reveal">
+        <p style="margin:0; color:var(--gold); font-weight:700;">SISTA SIFFRAN UPPLÅST</p>
+        <div class="digit-big" id="revealedDigit"></div>
+        <p style="margin:0;">Samtliga tre siffror är nu funna.</p>
+      </div>
+      <a href="final.html" class="btn btn-gold">Öppna slutkoden →</a>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    // Säkra reservfunktioner om config.js inte är laddad i fristående förhandsvisning
+    if (typeof window.VAULT_CONFIG === "undefined") {
+      window.VAULT_CONFIG = { digit1: "7", digit2: "4", digit3: "9" };
+    }
+    if (typeof window.saveProgress !== "function") {
+      window.saveProgress = function (pageFile) {
+        try { localStorage.setItem("vinkallaren_escape_progress_v1", pageFile); } catch (e) {}
+      };
+    }
+    if (typeof window.renderHUD !== "function") {
+      window.renderHUD = function (actLabel, unlockedCount) {
+        const hud = document.getElementById("hud");
+        if (!hud) return;
+        const cfg = window.VAULT_CONFIG;
+        const d1 = unlockedCount >= 1 ? cfg.digit1 : "?";
+        const d2 = unlockedCount >= 2 ? cfg.digit2 : "?";
+        const d3 = unlockedCount >= 3 ? cfg.digit3 : "?";
+        hud.innerHTML =
+          '<span class="act-badge">' + actLabel + '</span>' +
+          '<div class="code-slots" aria-label="Upplåsta siffror">' +
+            '<div class="code-slot ' + (unlockedCount >= 1 ? 'unlocked' : '') + '">' + d1 + '</div>' +
+            '<div class="code-slot ' + (unlockedCount >= 2 ? 'unlocked' : '') + '">' + d2 + '</div>' +
+            '<div class="code-slot ' + (unlockedCount >= 3 ? 'unlocked' : '') + '">' + d3 + '</div>' +
+          '</div>';
+      };
+    }
+
+    saveProgress("akt3-knapptelefon.html");
+    renderHUD("Akt 3 • Del 3/3", 2);
+
+    const GROUPS = [
+      { key: "5",    taps: 1 }, // J
+      { key: "8",    taps: 2 }, // U
+      { key: "5",    taps: 3 }, // L
+      { key: "4",    taps: 1 }, // G
+      { key: "7",    taps: 3 }, // R
+      { key: "2",    taps: 1 }, // A
+      { key: "6",    taps: 2 }, // N
+      { key: "7",    taps: 4 }, // S
+      { key: "4",    taps: 1 }, // G
+      { key: "5",    taps: 3 }, // L
+      { key: "4",    taps: 3 }, // I
+      { key: "8",    taps: 1 }, // T
+      { key: "8",    taps: 1 }, // T
+      { key: "3",    taps: 2 }, // E
+      { key: "7",    taps: 3 }  // R
+    ];
+
+    const DTMF_FREQS = {
+      "1": [697, 1209], "2": [697, 1336], "3": [697, 1477],
+      "4": [770, 1209], "5": [770, 1336], "6": [770, 1477],
+      "7": [852, 1209], "8": [852, 1336], "9": [852, 1477],
+      "0": [941, 1336]
+    };
+
+    let audioCtx = null;
+    let isPlaying = false;
+
+    function playDTMF(digit, durationMs) {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      const [f1, f2] = DTMF_FREQS[digit] || [770, 1336];
+      const now = audioCtx.currentTime;
+      const durSec = durationMs / 1000;
+
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc1.type = "sine";
+      osc2.type = "sine";
+      osc1.frequency.setValueAtTime(f1, now);
+      osc2.frequency.setValueAtTime(f2, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + durSec);
+
+      osc1.connect(gain);
+      osc2.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + durSec + 0.01);
+      osc2.stop(now + durSec + 0.01);
+    }
+
+    async function playSequence() {
+      if (isPlaying) return;
+      isPlaying = true;
+      const btn = document.getElementById("playBtn");
+      btn.disabled = true;
+
+      for (let i = 0; i < GROUPS.length; i++) {
+        const grp = GROUPS[i];
+        const el = document.getElementById("key-" + grp.key);
+
+        for (let t = 0; t < grp.taps; t++) {
+          el.classList.add("lit");
+          playDTMF(grp.key, 110);
+          await new Promise(r => setTimeout(r, 120));
+          el.classList.remove("lit");
+          if (t < grp.taps - 1) {
+            await new Promise(r => setTimeout(r, 90));
+          }
+        }
+
+        if (i < GROUPS.length - 1) {
+          await new Promise(r => setTimeout(r, 380));
+        }
+      }
+
+      btn.disabled = false;
+      isPlaying = false;
+    }
+
+    function checkWord() {
+      const val = document.getElementById("wordInput").value.trim().toUpperCase();
+      const fb = document.getElementById("feedback");
+      if (val === "JULGRANSGLITTER") {
+        saveProgress("final.html");
+        document.getElementById("puzzleCard").style.display = "none";
+        document.getElementById("rewardCard").style.display = "block";
+        document.getElementById("revealedDigit").textContent = VAULT_CONFIG.digit3;
+        renderHUD("Alla Siffror Funna!", 3);
+      } else {
+        fb.className = "feedback error";
+        fb.textContent = "Felaktigt ord.";
+      }
+    }
+
+    document.getElementById("wordInput").addEventListener("keyup", (e) => {
+      if (e.key === "Enter") checkWord();
+    });
+  </script>
+</body>
+</html>
